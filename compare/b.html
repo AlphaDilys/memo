@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메모 홈</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#e5e8eb;font-family:'Noto Sans KR',sans-serif;display:flex;justify-content:center}
+.app{position:relative;width:390px;height:924px;background:#f2f4f6;overflow:hidden}
+.app p,.app button{position:absolute;white-space:nowrap;word-break:break-word;font-style:normal}
+.date{left:24px;top:64px;font-weight:500;font-size:15px;line-height:22px;letter-spacing:-.2px;color:#8b95a1}
+.h1{left:24px;top:94px;font-weight:700;font-size:28px;line-height:38px;letter-spacing:-.8px;color:#191f28}
+.h1 b{color:#3182f6;font-weight:700}
+.chip{position:absolute;top:186px;height:36px;border-radius:999px;background:#fff;color:#4e5968;border:0;font:700 15px/22px 'Noto Sans KR',sans-serif;letter-spacing:-.2px;cursor:pointer}
+.chip.on{background:#3182f6;color:#fff}
+.card{position:absolute;left:16px;width:358px;background:#fff;border-radius:24px}
+.card p{position:absolute;white-space:nowrap}
+.ct{font-weight:700;font-size:15px;line-height:22px;letter-spacing:-.2px;color:#191f28}
+.more{left:264px;top:21px;font-weight:500;font-size:15px;line-height:22px;letter-spacing:-.2px;color:#8b95a1}
+.row{position:absolute;left:0;width:358px;height:44px}
+.row .ic{position:absolute;left:20px;top:2px;width:44px;height:44px;border-radius:12px}
+.row .ic svg{position:absolute;left:11px;top:11px}
+.row .t{left:80px;top:0;font-weight:700;font-size:17px;line-height:24px;letter-spacing:-.3px;color:#191f28}
+.row .s{left:80px;top:28px;font-weight:400;font-size:14px;line-height:20px;letter-spacing:-.1px;color:#4e5968}
+.row .d{left:314px;top:15px;font-weight:500;font-size:13px;line-height:18px;color:#8b95a1}
+.row .s.wrap{white-space:normal;width:214px;word-break:keep-all}
+.svg{position:absolute}
+.cta{position:absolute;left:16px;top:834px;width:358px;height:56px;border:0;border-radius:16px;background:#3182f6;cursor:pointer}
+.cta svg{position:absolute;left:122.5px;top:18px}
+.cta span{position:absolute;left:150.5px;top:16px;color:#fff;font:700 17px/24px 'Noto Sans KR',sans-serif;letter-spacing:-.2px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app">
+<p class="date">10월 30일 금요일</p>
+<p class="h1">오늘까지 메모를<br><b>128개</b> 남겼어요</p>
+<button class="chip on" style="left:20px;width:60px">전체</button>
+<button class="chip" style="left:88px;width:60px">업무</button>
+<button class="chip" style="left:156px;width:60px">개인</button>
+<button class="chip" style="left:224px;width:87px">아이디어</button>
+
+<div class="card" style="top:238px;height:200px">
+<svg class="svg" style="left:20px;top:24px" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3182F6" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.33333H10L9.4 5.8L11.3333 8H4.66667L6.6 5.8L6 2.33333Z"/><path d="M8 8V13.3333"/></svg>
+<p class="ct" style="left:40px;top:21px">고정한 메모</p>
+<div class="row" style="top:60px"><div class="ic" style="background:#e8f3ff"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M6.41667 3.66667H12.8333L16.5 7.33333V18.3333H6.41667V3.66667Z" stroke="#3182F6" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.8333 3.66667V7.33333H16.5M9.16667 11H13.75M9.16667 14.6667H13.75" stroke="#3182F6" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round"/></svg></div><p class="t">디자인 리뷰 회의록</p><p class="s">검수 기준과 다음 할 일 정리</p><p class="d">오늘</p></div>
+<div class="row" style="top:132px"><div class="ic" style="background:#e3f8ec"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M6.41667 3.66667H12.8333L16.5 7.33333V18.3333H6.41667V3.66667Z" stroke="#12A150" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.8333 3.66667V7.33333H16.5M9.16667 11H13.75M9.16667 14.6667H13.75" stroke="#12A150" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round"/></svg></div><p class="t">주말 등산 준비</p><p class="s">물 두 병, 간식, 바람막이 챙기기</p><p class="d">어제</p></div>
+</div>
+
+<div class="card" style="top:454px;height:352px">
+<p class="ct" style="left:20px;top:21px">최근 메모</p>
+<p class="more">전체 보기</p>
+<svg class="svg" style="left:326px;top:24px" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4L10 8L6 12" stroke="#8B95A1" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="row" style="top:60px"><div class="ic" style="background:#ffeaf1"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M6.41667 3.66667H12.8333L16.5 7.33333V18.3333H6.41667V3.66667Z" stroke="#E5397A" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.8333 3.66667V7.33333H16.5M9.16667 11H13.75M9.16667 14.6667H13.75" stroke="#E5397A" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round"/></svg></div><p class="t">장보기 목록</p><p class="s wrap">우유 2팩, 계란 한 판, 사과 세 개, 커피 원두 200g, 식빵, 요거트, 방울토마토, 샐러드 채소, 닭가슴살, 올리브유, 세제와 휴지까지 퇴근길에 마트에서 한 번에 사기</p><p class="d">오늘</p></div>
+<div class="row" style="top:212px"><div class="ic" style="background:#fff1e5"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M6.41667 3.66667H12.8333L16.5 7.33333V18.3333H6.41667V3.66667Z" stroke="#F76808" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.8333 3.66667V7.33333H16.5M9.16667 11H13.75M9.16667 14.6667H13.75" stroke="#F76808" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round"/></svg></div><p class="t">앱 아이콘 아이디어</p><p class="s">메모지 모서리가 접힌 모양</p><p class="d">오늘</p></div>
+<div class="row" style="top:284px"><div class="ic" style="background:#e3f8ec"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M6.41667 3.66667H12.8333L16.5 7.33333V18.3333H6.41667V3.66667Z" stroke="#12A150" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.8333 3.66667V7.33333H16.5M9.16667 11H13.75M9.16667 14.6667H13.75" stroke="#12A150" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round"/></svg></div><p class="t">읽을 책</p><p class="s">디자인 시스템 책 두 권</p><p class="d">어제</p></div>
+</div>
+
+<button class="cta"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 4.16667V15.8333M4.16667 10H15.8333" stroke="#fff" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/></svg><span>새 메모 쓰기</span></button>
+</div>
+</body>
+</html>

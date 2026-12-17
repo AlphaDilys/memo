@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이모지 짝맞추기</title>
+<style>
+  :root {
+    --accent: #6C5CE7;
+    --accent-dark: #5848d6;
+    --accent-soft: #f1efff;
+    --ink: #1c1b29;
+    --muted: #6b6a7c;
+    --bg: #fbfbfe;
+    --line: #ebeaf5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: radial-gradient(ellipse at 50% 0%, var(--accent-soft) 0%, var(--bg) 60%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 16px;
+  }
+  h1 { font-size: 36px; letter-spacing: -.02em; margin-bottom: 8px; }
+  .sub { color: var(--muted); margin-bottom: 28px; }
+
+  .stats { display: flex; gap: 12px; margin-bottom: 28px; }
+  .stat {
+    background: #fff; border: 1px solid var(--line); border-radius: 16px;
+    padding: 10px 22px; text-align: center; min-width: 92px;
+  }
+  .stat span { display: block; font-size: 12px; color: var(--muted); }
+  .stat b { font-size: 22px; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    width: min(100%, 440px);
+  }
+  .card {
+    aspect-ratio: 1;
+    perspective: 600px;
+    background: none; border: 0; cursor: pointer;
+  }
+  .inner {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform .4s;
+  }
+  .card.flipped .inner, .card.matched .inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    border-radius: 18px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .back {
+    background: linear-gradient(135deg, var(--accent) 0%, #8f82f0 100%);
+    color: #fff; font-size: 28px;
+    box-shadow: 0 6px 16px rgba(108, 92, 231, .25);
+  }
+  .front {
+    background: #fff; border: 1px solid var(--line);
+    font-size: clamp(32px, 9vw, 48px);
+    transform: rotateY(180deg);
+  }
+  .card.matched .front { background: var(--accent-soft); border-color: var(--accent); }
+  .card.matched .inner { animation: pop .45s ease .2s; }
+  @keyframes pop {
+    0%, 100% { scale: 1; }
+    40% { scale: 1.12; }
+  }
+  .mute {
+    position: fixed; top: 16px; right: 16px;
+    background: #fff; border: 1px solid var(--line); border-radius: 999px;
+    width: 44px; height: 44px; font-size: 20px; cursor: pointer;
+  }
+  .card:not(.flipped):not(.matched):hover .inner { transform: translateY(-3px); }
+
+  .btn {
+    margin-top: 32px;
+    background: var(--accent); color: #fff; border: 0;
+    font: inherit; font-size: 16px; font-weight: 600;
+    padding: 14px 32px; border-radius: 999px; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(108, 92, 231, .28);
+    transition: background .2s;
+  }
+  .btn:hover { background: var(--accent-dark); }
+
+  .result {
+    margin-top: 24px; font-size: 18px; font-weight: 600; color: var(--accent);
+    min-height: 28px; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<button class="mute" id="mute" aria-label="소리 켜기/끄기">🔊</button>
+<h1>이모지 짝맞추기</h1>
+<p class="sub">같은 이모지 두 장을 찾아보세요</p>
+
+<div class="stats">
+  <div class="stat"><span>시도</span><b id="moves">0</b></div>
+  <div class="stat"><span>시간</span><b id="time">0s</b></div>
+  <div class="stat"><span>맞춘 쌍</span><b id="pairs">0/8</b></div>
+</div>
+
+<div class="board" id="board"></div>
+<div class="result" id="result"></div>
+<button class="btn" id="restart">다시 시작</button>
+
+<script>
+  const EMOJIS = ['🍎', '🐶', '🚀', '🎧', '🌈', '🍕', '⚽', '🌸'];
+  const board = document.getElementById('board');
+  const movesEl = document.getElementById('moves');
+  const timeEl = document.getElementById('time');
+  const pairsEl = document.getElementById('pairs');
+  const resultEl = document.getElementById('result');
+
+  let first, lock, moves, matched, timer, seconds;
+
+  // ---- 효과음 (Web Audio, 파일 없이 합성) & 햅틱 ----
+  let audioCtx = null;
+  let soundOn = true;
+
+  function tone(freq, start, dur, type, vol) {
+    if (!soundOn) return;
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = audioCtx.currentTime + start;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol || 0.15, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + dur);
+  }
+  const sfx = {
+    flip:  () => tone(520, 0, 0.08, 'triangle', 0.12),
+    match: () => { tone(660, 0, 0.15, 'sine'); tone(880, 0.1, 0.25, 'sine'); },
+    miss:  () => { tone(220, 0, 0.18, 'sawtooth', 0.07); tone(170, 0.12, 0.22, 'sawtooth', 0.07); },
+    clear: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.3, 'sine')),
+  };
+  function haptic(pattern) {
+    if (soundOn && navigator.vibrate) navigator.vibrate(pattern);
+  }
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function stopTimer() { clearInterval(timer); timer = null; }
+
+  function startGame() {
+    stopTimer();
+    first = null; lock = false; moves = 0; matched = 0; seconds = 0;
+    movesEl.textContent = 0;
+    timeEl.textContent = '0s';
+    pairsEl.textContent = '0/' + EMOJIS.length;
+    resultEl.textContent = '';
+    board.innerHTML = '';
+
+    shuffle([...EMOJIS, ...EMOJIS]).forEach(emoji => {
+      const card = document.createElement('button');
+      card.className = 'card';
+      card.dataset.emoji = emoji;
+      card.setAttribute('aria-label', '카드');
+      card.innerHTML =
+        '<div class="inner"><div class="face back">?</div>' +
+        '<div class="face front">' + emoji + '</div></div>';
+      card.addEventListener('click', () => flip(card));
+      board.appendChild(card);
+    });
+  }
+
+  function flip(card) {
+    if (lock || card === first ||
+        card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+    if (!timer) {
+      timer = setInterval(() => { seconds++; timeEl.textContent = seconds + 's'; }, 1000);
+    }
+    card.classList.add('flipped');
+    sfx.flip();
+
+    if (!first) { first = card; return; }
+
+    moves++;
+    movesEl.textContent = moves;
+    const second = card;
+
+    if (first.dataset.emoji === second.dataset.emoji) {
+      [first, second].forEach(c => { c.classList.remove('flipped'); c.classList.add('matched'); });
+      first = null;
+      matched++;
+      pairsEl.textContent = matched + '/' + EMOJIS.length;
+      sfx.match();
+      haptic([40, 30, 60]);
+      if (matched === EMOJIS.length) {
+        stopTimer();
+        setTimeout(() => { sfx.clear(); haptic([80, 50, 80, 50, 160]); }, 350);
+        resultEl.textContent = '🎉 클리어! ' + moves + '번 시도, ' + seconds + '초';
+      }
+    } else {
+      lock = true;
+      setTimeout(sfx.miss, 250);
+      const a = first;
+      first = null;
+      setTimeout(() => {
+        a.classList.remove('flipped');
+        second.classList.remove('flipped');
+        lock = false;
+      }, 800);
+    }
+  }
+
+  document.getElementById('mute').addEventListener('click', e => {
+    soundOn = !soundOn;
+    e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
+  });
+  document.getElementById('restart').addEventListener('click', startGame);
+  startGame();
+</script>
+</body>
+</html>
